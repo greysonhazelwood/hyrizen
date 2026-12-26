@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+saved="${XDG_CONFIG_HOME:-$HOME/.config}/hyrizen-wallpaper"
+pkill -u "$USER" -x swaybg || true
+if [[ -f $saved && -f $(<"$saved") ]]; then exec swaybg -m fill -i "$(<"$saved")"; fi
+exec swaybg -c '#111827'

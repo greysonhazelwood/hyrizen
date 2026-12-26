@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+seen="${XDG_CONFIG_HOME:-$HOME/.config}/hyrizen-welcomed"
+[[ ${1:-} == --first-run && -e $seen ]] && exit 0
+touch "$seen"
+buttons=(--button="Settings:10" --button="Software:11" --button="Start:0")
+grep -qw boot=live /proc/cmdline && buttons=(--button="Install:12" "${buttons[@]}")
+yad --title="Welcome to Hyrizen" --width=560 --center "${buttons[@]}" \
+  --text="<b>Welcome to Hyrizen Linux</b>\n\nThe bar at the top has Apps, Settings and Power.\n\nSuper + D  apps\nSuper + E  files\nSuper + Q  close window\nSuper + Enter  terminal"
+case $? in
+  10) exec hyrizen-control-center ;;
+  11) exec hyrizen-store ;;
+  12) exec hyrizen-installer ;;
+esac

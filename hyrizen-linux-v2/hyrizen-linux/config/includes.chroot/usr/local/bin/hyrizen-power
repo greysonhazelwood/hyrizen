@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+case "$(printf 'Lock\nLog out\nRestart\nShut down' | wofi --dmenu --prompt Power)" in
+  "Lock") swaylock -c 101722 ;;
+  "Log out") loginctl terminate-session "$XDG_SESSION_ID" ;;
+  "Restart") systemctl reboot ;;
+  "Shut down") systemctl poweroff ;;
+esac

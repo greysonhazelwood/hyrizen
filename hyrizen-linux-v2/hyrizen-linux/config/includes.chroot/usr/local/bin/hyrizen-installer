@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+if ! grep -qw boot=live /proc/cmdline; then
+  exec yad --title="Hyrizen Installer" --center --text="Hyrizen is already installed." --button="OK:0"
+fi
+# The live user has passwordless sudo; -E keeps the Wayland display variables.
+exec sudo -E env QT_QPA_PLATFORM=wayland calamares

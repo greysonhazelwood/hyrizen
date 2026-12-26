@@ -1,0 +1,59 @@
+#!/usr/bin/python3
+import os, subprocess, gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, GLib
+
+PAGES = {
+  "Display": [("Screens", "Resolution, scale and layout", "wdisplays"),
+              ("Wallpaper", "Choose a background picture", None)],
+  "Network": [("Wi-Fi and wired", "Manage connections", "nm-connection-editor"),
+              ("Bluetooth", "Pair and manage devices", "blueman-manager")],
+  "Sound": [("Sound", "Speakers, microphones and volume", "pavucontrol")],
+  "Devices": [("Printers", "Manage printers", "system-config-printer"),
+              ("Disks", "Manage storage", "gnome-disks")],
+  "System": [("Software and updates", "Install apps and update", "hyrizen-store"),
+             ("System monitor", "Running apps and resource use", "gnome-system-monitor")],
+}
+
+def pick_wallpaper(win):
+    def done(dialog, result):
+        try:
+            path = dialog.open_finish(result).get_path()
+        except GLib.Error:
+            return
+        with open(os.path.join(GLib.get_user_config_dir(), "hyrizen-wallpaper"), "w") as f:
+            f.write(path)
+        subprocess.Popen(["hyrizen-wallpaper"], start_new_session=True)
+    Gtk.FileDialog(title="Choose a wallpaper").open(win, None, done)
+
+def label(text, css=None):
+    w = Gtk.Label(label=text, xalign=0)
+    if css: w.add_css_class(css)
+    return w
+
+def activate(app):
+    win = Gtk.ApplicationWindow(application=app, title="Hyrizen Settings")
+    win.set_default_size(820, 560)
+    stack = Gtk.Stack(hexpand=True)
+    for page, items in PAGES.items():
+        body = Gtk.Box(orientation=1, spacing=12, margin_top=24, margin_bottom=24,
+                       margin_start=24, margin_end=24)
+        body.append(label(page, "title-1"))
+        for title, desc, cmd in items:
+            row = Gtk.Box(spacing=12)
+            text = Gtk.Box(orientation=1, spacing=4, hexpand=True)
+            text.append(label(title, "heading")); text.append(label(desc, "dim-label"))
+            button = Gtk.Button(label="Open", valign=Gtk.Align.CENTER)
+            if cmd:
+                button.connect("clicked", lambda _b, c=cmd: subprocess.Popen([c], start_new_session=True))
+            else:
+                button.connect("clicked", lambda _b: pick_wallpaper(win))
+            row.append(text); row.append(button); body.append(row)
+        stack.add_titled(body, page, page)
+    shell = Gtk.Box()
+    shell.append(Gtk.StackSidebar(stack=stack)); shell.append(stack)
+    win.set_child(shell); win.present()
+
+app = Gtk.Application(application_id="linux.hyrizen.Settings")
+app.connect("activate", activate)
+app.run()

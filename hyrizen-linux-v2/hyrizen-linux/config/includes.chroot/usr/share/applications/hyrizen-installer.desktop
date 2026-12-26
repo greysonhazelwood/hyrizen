@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Install Hyrizen Linux
+Exec=/usr/local/bin/hyrizen-installer
+Icon=system-software-install
+Terminal=false
+Type=Application
+Categories=System;

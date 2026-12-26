@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+cat > /etc/apt/sources.list.d/trixie-backports.sources <<SRC
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie-backports
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+SRC
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y -t trixie-backports hyprland xdg-desktop-portal-hyprland
+chmod 755 /usr/local/bin/hyrizen-*
+systemctl enable sddm NetworkManager bluetooth
